@@ -17,28 +17,12 @@ const paneProps = (bodyColumns = 40) => ({
 const SHOWN = [{ id: 'usage', title: 'Usage', isShown: true, isFocused: false, isPlaced: true }]
 
 describe('Usage sidebar', () => {
-  test('opens by itself on a fullscreen terminal', async ($, on) => {
-    const { opened } = engineBeneath(on, { surfaces: ['terminal'], settings: { tui: 'fullscreen' } })
+  test('never opens by itself, whatever the surface', async ($, on) => {
+    const { opened } = engineBeneath(on, { surfaces: ['terminal', 'desktop'], settings: { tui: 'fullscreen' } })
     await $.session.start(START)
-
-    expect(opened).toEqual(['usage'])
-  })
-
-  test('stays closed on a terminal outside fullscreen, where the band shows instead', async ($, on) => {
-    const { opened } = engineBeneath(on, { surfaces: ['terminal'] })
-    await $.session.start(START)
-
-    expect(opened).toEqual([])
-  })
-
-  test('opens when a surface that docks panes attaches, not one that does not', async ($, on) => {
-    const { opened } = engineBeneath(on)
-    await $.session.start(START)
-    await $.session.attach({ surface: 'mobile', clientId: 'phone', viewport: { columns: 40, rows: 80, isFullscreen: false } })
-    expect(opened).toEqual([])
-
     await $.session.attach({ surface: 'desktop', clientId: 'app', viewport: { columns: 160, rows: 50, isFullscreen: true } })
-    expect(opened).toEqual(['usage'])
+
+    expect(opened).toEqual([])
   })
 
   test('the command opens it on any surface, and says so', async ($, on) => {
@@ -86,8 +70,9 @@ describe('Usage sidebar', () => {
   })
 
   test('the band steps aside while the sidebar is shown', async ($, on) => {
-    engineBeneath(on, { current: LIMITS, surfaces: ['terminal'], settings: { tui: 'fullscreen' }, panes: SHOWN })
+    engineBeneath(on, { current: LIMITS, panes: SHOWN })
     await $.session.start(START)
+    await $.command.run({ ...COMMAND, presentation: presentation(true) })
     await $.session.measure({ context: CONTEXT, rateLimits: LIMITS, changed: ['rateLimits'] })
 
     const ui = await $.ui.mount({ plugin: 'usage-viewer', surface: 'terminal', component: 'AbovePrompt', props: props() })
@@ -96,7 +81,7 @@ describe('Usage sidebar', () => {
     await ui.unmount()
   })
 
-  test('its Close button closes it, brings the band back and keeps it closed', async ($, on) => {
+  test('its Close button closes it and brings the band back', async ($, on) => {
     const { opened } = engineBeneath(on, { current: LIMITS, panes: SHOWN })
     const closed: string[] = []
     on('ui.close', ($, e) => {
@@ -105,7 +90,7 @@ describe('Usage sidebar', () => {
       return { value: undefined }
     })
     await $.session.start(START)
-    await $.session.attach({ surface: 'desktop', clientId: 'app', viewport: { columns: 160, rows: 50, isFullscreen: true } })
+    await $.command.run({ ...COMMAND, presentation: presentation(true) })
     expect(opened).toEqual(['usage'])
 
     const pane = await $.ui.mount({ plugin: 'usage-viewer', surface: 'desktop', component: 'Pane', requestId: 'usage', props: paneProps() })
@@ -114,11 +99,8 @@ describe('Usage sidebar', () => {
     await pane.unmount()
 
     const band = await $.ui.mount({ plugin: 'usage-viewer', surface: 'desktop', component: 'AbovePrompt', props: props() })
-    expect(await band.find({ type: 'Text', text: /Session limit/ })).toBeDefined()
+    expect(await band.find({ type: 'Text', text: /^Session / })).toBeDefined()
     await band.unmount()
-
-    await $.session.attach({ surface: 'desktop', clientId: 'app', viewport: { columns: 160, rows: 50, isFullscreen: true } })
-    expect(opened).toEqual(['usage'])
   })
 
   test('a widget has no Close button, as it may not take clicks', async ($, on) => {
@@ -136,8 +118,8 @@ describe('Usage sidebar', () => {
     await ui.unmount()
   })
 
-  test("the band's button brings the sidebar back", async ($, on) => {
-    const { opened } = engineBeneath(on, { current: LIMITS, surfaces: ['terminal'] })
+  test("the full band's button brings the sidebar back", async ($, on) => {
+    const { opened } = engineBeneath(on, { current: LIMITS, surfaces: ['terminal'], isBandSlim: false })
     await $.session.start(START)
     expect(opened).toEqual([])
 
