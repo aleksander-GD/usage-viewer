@@ -33,7 +33,7 @@ The strip above the input field where this mod shows Limit usage while the Usage
 _Avoid_: Status bar, banner, widget
 
 **Slim band**:
-The Limit band's shorter look: short labels, bars and percentages only, chosen with the band's `−` button and kept across Claude Code sessions.
+The Limit band's shorter look: short labels, bars and percentages only. The band starts in it; the band's `+` and `−` buttons switch looks, and the choice is kept across Claude Code sessions.
 _Avoid_: Compact mode, minimised band, collapsed view
 
 **Usage sidebar**:

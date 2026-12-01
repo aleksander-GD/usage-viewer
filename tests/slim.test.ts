@@ -16,8 +16,30 @@ const ownPart = (tree: unknown) =>
   ((tree as Drawn).children as Drawn[] | undefined)?.find(child => child.part?.plugin === 'usage-viewer')
 
 describe('Slim band', () => {
+  test('the band starts Slim when no look has been chosen', async ($, on) => {
+    engineBeneath(on, { current: LIMITS })
+    await $.session.start(START)
+
+    for (const surface of SURFACES) {
+      const ui = await $.ui.mount({ ...band(), surface })
+      expect(await ui.find({ type: 'Text', text: /^Session / })).toBeDefined()
+      expect(await ui.find({ type: 'Text', text: /Session limit/ })).toBeUndefined()
+      expect(await ui.find({ type: 'Button', key: 'toggle-slim' })).toMatchObject({ props: { label: '+' } })
+      await ui.unmount()
+    }
+  })
+
+  test('a saved choice of the full band carries over to a new Claude Code session', async ($, on) => {
+    engineBeneath(on, { current: LIMITS, isBandSlim: false })
+    await $.session.start(START)
+
+    const ui = await $.ui.mount({ ...band(), surface: 'desktop' })
+    expect(await ui.find({ type: 'Text', text: /Session limit/ })).toBeDefined()
+    await ui.unmount()
+  })
+
   test('the full band has a − button that switches to the Slim band', async ($, on) => {
-    const { written } = engineBeneath(on, { current: LIMITS })
+    const { written } = engineBeneath(on, { current: LIMITS, isBandSlim: false })
     await $.session.start(START)
 
     for (const surface of SURFACES) {

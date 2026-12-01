@@ -1,6 +1,6 @@
 # usage-viewer — spec
 
-A personal Claude Code mod that keeps **Limit usage** visible, in a **Usage sidebar** beside the transcript where the surface can dock one and in a **Limit band** above the input field everywhere else, so the **Usage popover** never needs opening. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
+A personal Claude Code mod that keeps **Limit usage** visible in a **Limit band** above the input field, and in a **Usage sidebar** beside the transcript when the person opens one, so the **Usage popover** never needs opening. Terms are defined in [GLOSSARY.md](GLOSSARY.md).
 
 Audience: mainly the author, on their own Mac. Others can install it from this repository's marketplace.
 
@@ -34,7 +34,7 @@ A shorter look for the Limit band, for when the full one takes too much room:
 - Keeps the colour thresholds, and still dims a Stale reading or a limit whose reset time has passed, but leaves out the `as of 14 min ago` text.
 - Falls back to two rows, one per limit, when even this doesn't fit on one (about 45 columns plus the button).
 - A button at the right end of the band's first row switches between the two looks: `[ − ]` on the full band, and on the Slim band a plain, dim `+` with no frame, so the band stays as low as a line of text. The full band shows it after **Open sidebar**: `[ Open sidebar ] [ − ]`. The Slim band leaves out **Open sidebar**, so you open the sidebar there with `/usage-viewer` or by switching back to the full band first.
-- The band starts full. The choice is saved, so later Claude Code sessions start with the look you chose last.
+- The band starts Slim. The choice is saved, so later Claude Code sessions start with the look you chose last.
 - The Usage sidebar is unchanged.
 
 ## Usage sidebar
@@ -61,13 +61,15 @@ Where it appears:
 
 | Surface | Usage sidebar | Limit band |
 |---|---|---|
-| Terminal in fullscreen (`tui: "fullscreen"`), 110+ columns | Docked beside the transcript; opens by itself from 144 columns | Hidden while the sidebar shows |
-| Terminal on the main screen, or too narrow | Only through `/usage-viewer`, inline above the prompt | Shown when the sidebar isn't |
-| Desktop app, VS Code, other attached clients | Opens by itself when the client says it docks panes | Shown when the sidebar isn't |
+| Terminal in fullscreen (`tui: "fullscreen"`), 110+ columns | Docked beside the transcript | Hidden while the sidebar shows |
+| Terminal on the main screen, or too narrow | Inline above the prompt | Shown when the sidebar isn't |
+| Desktop app, VS Code, other attached clients | Docked where the client docks panes | Shown when the sidebar isn't |
+
+- The sidebar never opens by itself: only `/usage-viewer` or the full band's **Open sidebar** button opens it.
 
 - The Limit band and the Usage sidebar never show at the same time.
 - `/usage-viewer` opens the sidebar on any surface, and so does the full band's **Open sidebar** button at the right end of its first row, just before `[ − ]` (the Slim band leaves it out). A mod cannot add an icon to the desktop app's own toolbar, so the button is the one-click way back.
-- Closing the sidebar keeps it closed for that Claude Code session until `/usage-viewer` is run again.
+- A plain, dim **Close** button at the right end of the sidebar's `Usage` heading closes it, and the Limit band returns. The desktop app's own close mark on the pane's tab does not reach a mod, so this button is the way back to the band there. A minimized pane (a widget on the desktop app) has no button, as clicks may not reach it.
 
 ## Colour thresholds
 
@@ -118,7 +120,7 @@ Unit tests run with `claude plugin test` and cover:
 - colour thresholds at 75% and 90%
 - the reset-passed rule
 - the Stale reading age text
-- the Slim band: switching both ways, the saved choice, the dropped age text and its one- and two-row layouts
+- the Slim band: starting Slim, switching both ways, the saved choice, the dropped age text and its one- and two-row layouts
 
 The drawn band is checked by eye in the desktop app.
 
